@@ -1,0 +1,13 @@
+vendas-cupcakes/
+├── .gitignore
+├── database/
+│   └── schema.sql
+├── backend/
+│   ├── package.json
+│   └── server.js
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+└── docs/
+    └── documentacao-projeto-intervencao.md
