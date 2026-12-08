@@ -1,0 +1,8 @@
+[
+  {"id":1,"name":"ChocoLovers","cat":"Chocolate","desc":"Massa de chocolate com brigadeiro cremoso.","price":12,"img":"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700&auto=format&fit=crop&q=80","tag":"Queridinho"},
+  {"id":2,"name":"Red Velvet","cat":"Especiais","desc":"Massa aveludada com cobertura suave.","price":14,"img":"https://images.unsplash.com/photo-1616541823729-00fe0aacd32c?w=700&auto=format&fit=crop&q=80","tag":"Especial"},
+  {"id":3,"name":"Morango Mágico","cat":"Frutas","desc":"Baunilha, creme delicado e toque de morango.","price":13,"img":"https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=700&auto=format&fit=crop&q=80","tag":"Fresquinho"},
+  {"id":4,"name":"Ninho com Nutella","cat":"Chocolate","desc":"Cobertura de leite em pó com creme de avelã.","price":15,"img":"https://images.unsplash.com/photo-1587668178277-295251f900ce?w=700&auto=format&fit=crop&q=80","tag":"Mais pedido"},
+  {"id":5,"name":"Limão Tropical","cat":"Frutas","desc":"Massa leve com cobertura cítrica e docinha.","price":12,"img":"https://images.unsplash.com/photo-1519869325930-281384150729?w=700&auto=format&fit=crop&q=80","tag":"Levinho"},
+  {"id":6,"name":"Confete Feliz","cat":"Especiais","desc":"Baunilha com cobertura colorida e confeitos.","price":11,"img":"https://images.unsplash.com/photo-1603532648955-039310d9ed75?w=700&auto=format&fit=crop&q=80","tag":"Divertido"}
+]
