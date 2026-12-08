@@ -36,14 +36,7 @@ footer{background:var(--ink);color:#fff;padding:38px 0}.footer-row{display:flex;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
-const products=[
-{id:1,name:'ChocoLovers',cat:'Chocolate',desc:'Massa de chocolate com brigadeiro cremoso.',price:12,img:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700&auto=format&fit=crop&q=80',tag:'Queridinho'},
-{id:2,name:'Red Velvet',cat:'Especiais',desc:'Massa aveludada com cobertura suave.',price:14,img:'https://images.unsplash.com/photo-1616541823729-00fe0aacd32c?w=700&auto=format&fit=crop&q=80',tag:'Especial'},
-{id:3,name:'Morango Mágico',cat:'Frutas',desc:'Baunilha, creme delicado e toque de morango.',price:13,img:'https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=700&auto=format&fit=crop&q=80',tag:'Fresquinho'},
-{id:4,name:'Ninho com Nutella',cat:'Chocolate',desc:'Cobertura de leite em pó com creme de avelã.',price:15,img:'https://images.unsplash.com/photo-1587668178277-295251f900ce?w=700&auto=format&fit=crop&q=80',tag:'Mais pedido'},
-{id:5,name:'Limão Tropical',cat:'Frutas',desc:'Massa leve com cobertura cítrica e docinha.',price:12,img:'https://images.unsplash.com/photo-1519869325930-281384150729?w=700&auto=format&fit=crop&q=80',tag:'Levinho'},
-{id:6,name:'Confete Feliz',cat:'Especiais',desc:'Baunilha com cobertura colorida e confeitos.',price:11,img:'https://images.unsplash.com/photo-1603532648955-039310d9ed75?w=700&auto=format&fit=crop&q=80',tag:'Divertido'}
-];
+let products=[];
 let cart={},payment='Pix';
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function renderProducts(filter='Todos'){document.getElementById('products').innerHTML=products.filter(p=>filter==='Todos'||p.cat===filter).map(p=>`<article class="product"><img src="${p.img}" alt="${p.name}" loading="lazy"><div class="product-info"><div class="product-top"><h3>${p.name}</h3><span class="tag">${p.tag}</span></div><p>${p.desc}</p><div class="product-bottom"><span class="price">${money(p.price)}</span><button class="add" aria-label="Adicionar ${p.name}" onclick="add(${p.id})">+</button></div></div></article>`).join('')}
@@ -71,6 +64,7 @@ document.getElementById('orderForm').addEventListener('submit',async e=>{
  finally{if(submit){submit.disabled=false;submit.textContent='Enviar pedido'}}
 });
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
-renderProducts();updateCart();
+async function loadCatalog(){try{const response=await fetch('./products.json');if(!response.ok)throw new Error('Falha ao carregar products.json');products=await response.json();renderProducts();updateCart()}catch(error){console.error(error);document.getElementById('products').innerHTML='<p>Não foi possível carregar o cardápio. Verifique products.json.</p>'}}
+loadCatalog();
 </script>
 </body></html>
