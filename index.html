@@ -29,10 +29,12 @@ footer{background:var(--ink);color:#fff;padding:38px 0}.footer-row{display:flex;
 <section class="wrap"><div class="banner"><div><h2>Uma caixa cheia de carinho? 💝</h2><p>Monte sua seleção e deixe o dia de alguém mais doce.</p></div><a class="primary" href="#cardapio" style="text-decoration:none">Montar minha caixa</a></div></section>
 <section class="section" id="sobre"><div class="wrap about-grid"><img src="https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?w=900&auto=format&fit=crop&q=85" alt="Cupcakes artesanais preparados com cuidado"><div><small style="color:var(--pink);font-weight:900;letter-spacing:.12em">NOSSA HISTÓRIA</small><h2>Pequenos doces, grandes momentos.</h2><p>Acreditamos que os melhores momentos merecem um toque especial. Por isso, cada cupcake é pensado para trazer sabor, cor e carinho para a sua mesa.</p><p>Escolha seus sabores, monte seu pedido e fale com a gente para combinar a entrega. Será um prazer adoçar seu dia!</p><a class="primary" href="#cardapio" style="display:inline-block;text-decoration:none">Quero experimentar</a></div></div></section>
 </main>
-<footer><div class="wrap footer-row"><a class="logo" href="#">cupcake!</a><p>Feito com 💗 e uma pitada extra de confeitos.<br>© 2026 Vendas Cupcakes</p><p>Instagram · WhatsApp</p></div></footer>
+<footer><div class="wrap footer-row"><a class="logo" href="#">cupcake!</a><p>Feito com 💗 e uma pitada extra de confeitos.<br>© 2026 Vendas Cupcakes</p><p><a href="admin.html" style="color:#ff8fa8;text-decoration:none">Painel da loja</a></p></div></footer>
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="drawer-head"><h2>Seu carrinho 🛍️</h2><button class="close" onclick="closeCart()">×</button></div><div class="cart-items" id="cartItems"></div><div class="cart-total"><div class="total-row"><span>Total</span><span id="total">R$ 0,00</span></div><button class="primary full" onclick="checkout()">Finalizar pedido →</button></div></aside></div>
 <div class="modal" id="checkoutModal"><div class="modal-card"><div class="drawer-head"><h2>Finalizar pedido 💗</h2><button class="close" onclick="closeCheckout()">×</button></div><form id="orderForm"><div class="field"><label for="customer">Seu nome</label><input id="customer" required placeholder="Como podemos te chamar?"></div><div class="field"><label for="phone">WhatsApp</label><input id="phone" required placeholder="(00) 00000-0000"></div><div class="field"><label for="address">Endereço para entrega / retirada</label><textarea id="address" rows="2" required placeholder="Informe endereço e referência ou escreva retirada"></textarea></div><div class="field"><label>Forma de pagamento</label><div class="pay-options"><button type="button" class="pay-option selected" data-pay="Pix" onclick="selectPay(this)">💚 Pix</button><button type="button" class="pay-option" data-pay="Cartão de crédito" onclick="selectPay(this)">💳 Cartão de crédito</button></div></div><div class="notice" id="paymentNotice">O pagamento via Pix será combinado com a loja. A chave Pix precisa ser configurada pelo responsável antes de receber pagamentos.</div><button class="primary full" type="submit">Enviar pedido</button></form><p style="font-size:11px;color:#897d87;line-height:1.5">Este site prepara o pedido, mas ainda não processa cobranças. Para receber Pix ou cartão automaticamente, é necessário integrar um provedor de pagamento e configurar as credenciais da loja.</p></div></div>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script>
 const products=[
 {id:1,name:'ChocoLovers',cat:'Chocolate',desc:'Massa de chocolate com brigadeiro cremoso.',price:12,img:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700&auto=format&fit=crop&q=80',tag:'Queridinho'},
@@ -53,8 +55,21 @@ function openCart(){document.getElementById('overlay').classList.add('open')}fun
 function checkout(){if(!Object.keys(cart).length){toast('Adicione pelo menos um cupcake primeiro!');return}closeCart();document.getElementById('checkoutModal').classList.add('open')}
 function closeCheckout(){document.getElementById('checkoutModal').classList.remove('open')}
 function selectPay(el){payment=el.dataset.pay;document.querySelectorAll('.pay-option').forEach(x=>x.classList.toggle('selected',x===el));document.getElementById('paymentNotice').textContent=payment==='Pix'?'O pagamento via Pix será combinado com a loja. A chave Pix precisa ser configurada pelo responsável antes de receber pagamentos.':'O pagamento por cartão será combinado com a loja. A integração com um provedor de pagamento ainda precisa ser configurada.'}
-const STORE_WHATSAPP='5575981433313';
-document.getElementById('orderForm').addEventListener('submit',e=>{e.preventDefault();let lines=Object.entries(cart).map(([id,q])=>{let p=products.find(x=>x.id==id);return q+'x '+p.name+' — '+money(p.price*q)});let total=Object.entries(cart).reduce((s,[id,q])=>s+products.find(p=>p.id==id).price*q,0);let msg='Olá! Quero fazer este pedido na Vendas Cupcakes:\\n\\n'+lines.join('\\n')+'\\n\\nTotal: '+money(total)+'\\nForma de pagamento: '+payment+'\\nCliente: '+document.getElementById('customer').value+'\\nWhatsApp: '+document.getElementById('phone').value+'\\nEntrega/retirada: '+document.getElementById('address').value;window.open('https://wa.me/'+STORE_WHATSAPP+'?text='+encodeURIComponent(msg),'_blank','noopener');toast('Abrindo WhatsApp para enviar seu pedido!');closeCheckout()});
+document.getElementById('orderForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!Object.keys(cart).length){toast('Seu carrinho está vazio!');return}
+ if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY||window.SUPABASE_URL.includes('SEU-PROJETO')){toast('A loja ainda precisa conectar o banco de dados.');return}
+ const submit=e.submitter; if(submit){submit.disabled=true;submit.textContent='Enviando pedido...'}
+ try{
+  const client=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+  const items=Object.entries(cart).map(([id,q])=>{const p=products.find(x=>x.id==id);return {product_id:p.id,name:p.name,quantity:q,unit_price:p.price,subtotal:p.price*q}});
+  const total=items.reduce((s,x)=>s+x.subtotal,0);
+  const {error}=await client.from('orders').insert([{customer_name:document.getElementById('customer').value.trim(),phone:document.getElementById('phone').value.trim(),delivery_address:document.getElementById('address').value.trim(),payment_method:payment,items,total,status:'Novo'}]);
+  if(error)throw error;
+  cart={};updateCart();document.getElementById('orderForm').reset();payment='Pix';document.querySelectorAll('.pay-option').forEach(x=>x.classList.toggle('selected',x.dataset.pay==='Pix'));closeCheckout();toast('Pedido enviado com sucesso! Obrigado 💗');
+ }catch(err){console.error(err);toast('Não foi possível enviar. Verifique a conexão da loja.')}
+ finally{if(submit){submit.disabled=false;submit.textContent='Enviar pedido'}}
+});
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 renderProducts();updateCart();
 </script>
